@@ -1,0 +1,32 @@
+import express, { type Express } from 'express';
+import cors from 'cors';
+import type Database from 'better-sqlite3';
+import { AuthService } from './services/authService';
+import { authenticate } from './middleware/auth';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { authRoutes } from './routes/authRoutes';
+import type { Clock } from './types';
+
+export interface AppDeps {
+  db: Database.Database;
+  jwtSecret: string;
+  clock?: Clock;
+}
+
+/** Composition root: wires services into routers. No global state, so tests get isolated apps. */
+export function createApp({ db, jwtSecret }: AppDeps): Express {
+  const authService = new AuthService(db, jwtSecret);
+  const requireAuth = authenticate(authService);
+
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+  app.use('/api/auth', authRoutes(authService));
+  app.get('/api/events', requireAuth, (_req, res) => res.json([]));
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}
