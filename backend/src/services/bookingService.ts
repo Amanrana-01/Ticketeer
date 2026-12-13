@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 import { badRequest, conflict, forbidden, notFound } from '../errors';
 import type { Booking, BookingStatus, Clock } from '../types';
-import { requireInteger } from '../validation';
+import { requireTicketCount } from '../validation';
 import { toEvent, type EventRow } from './eventService';
 
 interface BookingRow {
@@ -36,16 +36,13 @@ export class BookingService {
   constructor(private readonly db: Database.Database, private readonly clock: Clock) {}
 
   book(userId: number, eventId: number, ticketsInput: unknown): Booking {
-    if (typeof ticketsInput !== 'number' || !Number.isInteger(ticketsInput) || ticketsInput < 1) {
-      throw badRequest('Tickets must be a whole number of at least 1');
-    }
-    const tickets = requireInteger(ticketsInput, 'Tickets', { min: 1 });
+    const tickets = requireTicketCount(ticketsInput);
 
     return this.db.transaction(() => {
       const event = this.findEventRow(eventId);
       const now = this.clock();
 
-      if (new Date(event.date_time) <= now) throw badRequest('This event has already started and cannot be booked');
+      this.assertNotStarted(event, now, 'booked');
       if (tickets > event.seats_available) {
         const n = event.seats_available;
         throw conflict(`Only ${n} seat${n === 1 ? '' : 's'} available for this event`);
@@ -87,7 +84,7 @@ export class BookingService {
 
       const event = this.findEventRow(booking.event_id);
       const now = this.clock();
-      if (new Date(event.date_time) <= now) throw badRequest('This event has already started and cannot be cancelled');
+      this.assertNotStarted(event, now, 'cancelled');
 
       this.db
         .prepare("UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?")
@@ -98,6 +95,13 @@ export class BookingService {
 
       return this.getById(bookingId);
     })();
+  }
+
+  /** Bookings and cancellations are only allowed strictly before the event starts. */
+  private assertNotStarted(event: EventRow, now: Date, action: 'booked' | 'cancelled'): void {
+    if (new Date(event.date_time) <= now) {
+      throw badRequest(`This event has already started and cannot be ${action}`);
+    }
   }
 
   private getById(id: number): Booking {

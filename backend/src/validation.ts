@@ -28,6 +28,9 @@ export function requireInteger(value: unknown, field: string, { min = 0 } = {}):
   return value;
 }
 
+/** Ticket counts are always whole numbers of at least one. */
+export const requireTicketCount = (value: unknown): number => requireInteger(value, 'Tickets', { min: 1 });
+
 export function requireNonNegativeNumber(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
     throw badRequest(`${field} must be a number of at least 0`);
