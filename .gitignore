@@ -5,3 +5,4 @@ coverage/
 *.db-journal
 .env
 backend/data/
+.playwright-mcp/

@@ -1,0 +1,24 @@
+
+ RUN  v3.2.4 D:/Assessment/frontend
+
+ ✓ src/lib/rules.test.ts > bookingBlockReason > allows booking an upcoming event with seats 2ms
+ ✓ src/lib/rules.test.ts > bookingBlockReason > blocks a sold-out event 0ms
+ ✓ src/lib/rules.test.ts > bookingBlockReason > blocks an event that has started 0ms
+ ✓ src/lib/rules.test.ts > canCancel > allows cancelling a confirmed booking before the event 0ms
+ ✓ src/lib/rules.test.ts > canCancel > does not allow cancelling twice 0ms
+ ✓ src/lib/rules.test.ts > canCancel > does not allow cancelling after the event started 0ms
+ ✓ src/lib/rules.test.ts > clampTickets > clamps 0 with 5 seats to 1 0ms
+ ✓ src/lib/rules.test.ts > clampTickets > clamps 3 with 5 seats to 3 0ms
+ ✓ src/lib/rules.test.ts > clampTickets > clamps 9 with 5 seats to 5 0ms
+ ✓ src/lib/rules.test.ts > clampTickets > clamps 2.7 with 5 seats to 2 0ms
+ ✓ src/lib/rules.test.ts > clampTickets > clamps NaN with 5 seats to 1 0ms
+ ✓ src/components/EventCard.test.tsx > <EventCard /> > shows event details and an enabled Book button 183ms
+ ✓ src/components/EventCard.test.tsx > <EventCard /> > disables the Book button when sold out 18ms
+ ✓ src/components/EventCard.test.tsx > <EventCard /> > disables the Book button when the event has started 16ms
+ ✓ src/components/EventCard.test.tsx > <EventCard /> > shows admin actions only to admins 35ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)
+   Start at  21:11:32
+   Duration  4.23s (transform 124ms, setup 1.85s, collect 317ms, tests 260ms, environment 4.16s, prepare 416ms)
+
