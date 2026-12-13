@@ -1,26 +1,44 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useToast } from '../context/ToastContext';
-import { canCancel, hasStarted } from '../lib/rules';
-import { CATEGORY_STYLE, formatDateTime, formatPrice } from '../lib/format';
+import { hasStarted } from '../lib/rules';
+import { formatPriceWhole } from '../lib/format';
+import { BookingItem } from '../components/BookingItem';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Icon, type IconName } from '../components/Icon';
 import type { Booking } from '../types';
 
-function StatusBadge({ booking }: { booking: Booking }) {
-  if (booking.status === 'cancelled') {
-    return <span className="rounded-full bg-ink/5 px-2.5 py-1 text-xs font-bold text-ink/50">CANCELLED</span>;
-  }
-  if (hasStarted(booking.event)) {
-    return <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700">ATTENDED</span>;
-  }
-  return <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">CONFIRMED</span>;
+type Tab = 'all' | 'upcoming' | 'past' | 'cancelled';
+
+const TABS: Record<Tab, (b: Booking) => boolean> = {
+  all: () => true,
+  upcoming: (b) => b.status === 'confirmed' && !hasStarted(b.event),
+  past: (b) => b.status === 'confirmed' && hasStarted(b.event),
+  cancelled: (b) => b.status === 'cancelled',
+};
+const TAB_KEYS = Object.keys(TABS) as Tab[];
+
+function SummaryCard({ icon, label, value, tone }: { icon: IconName; label: string; value: string | number; tone: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-ink/5 sm:p-4">
+      <span className={`hidden size-11 shrink-0 place-items-center rounded-xl sm:grid ${tone}`}>
+        <Icon name={icon} />
+      </span>
+      <div className="min-w-0">
+        <div className="truncate font-display text-lg font-extrabold xs:text-xl sm:text-2xl">{value}</div>
+        <div className="text-xs text-ink/50">{label}</div>
+      </div>
+    </div>
+  );
 }
 
-/** The logged-in user's bookings with the ability to cancel eligible ones. */
+/** The logged-in user's bookings with summary stats, filter tabs and cancellation. */
 export function MyBookingsPage() {
   const notify = useToast();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
-  const [cancelling, setCancelling] = useState<number | null>(null);
+  const [tab, setTab] = useState<Tab>('all');
+  const [toCancel, setToCancel] = useState<Booking | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -35,81 +53,81 @@ export function MyBookingsPage() {
     load();
   }, [load]);
 
+  const list = useMemo(() => bookings ?? [], [bookings]);
+  const active = list.filter((b) => b.status === 'confirmed');
+  const visible = list.filter(TABS[tab]);
+
   const cancel = async (booking: Booking) => {
-    if (!window.confirm(`Cancel ${booking.tickets} ticket(s) for ${booking.event.name}?`)) return;
-    setCancelling(booking.id);
     try {
       await api.cancelBooking(booking.id);
       notify('success', 'Booking cancelled — seats released');
+      setToCancel(null);
       await load();
     } catch (err) {
       notify('error', (err as Error).message);
-    } finally {
-      setCancelling(null);
     }
   };
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <h1 className="font-display text-4xl font-extrabold sm:text-5xl">My bookings</h1>
+    <main className="page max-w-5xl pt-8 pb-28 sm:pt-12 md:pb-16">
+      <h1 className="font-display text-4xl font-extrabold xs:text-5xl">My bookings</h1>
       <p className="mt-2 text-ink/60">Every ticket you've booked, in one place.</p>
 
+      <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+        <SummaryCard icon="calendar" label="Upcoming" value={list.filter(TABS.upcoming).length} tone="bg-brand-50 text-brand-600" />
+        <SummaryCard icon="ticket" label="Active tickets" value={active.reduce((s, b) => s + b.tickets, 0)} tone="bg-violet-50 text-plum-500" />
+        <SummaryCard icon="wallet" label="Total spent" value={formatPriceWhole(active.reduce((s, b) => s + b.totalPrice, 0))} tone="bg-emerald-50 text-emerald-700" />
+      </div>
+
+      <div role="tablist" aria-label="Filter bookings" className="no-scrollbar -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 xs:mx-0 xs:px-0">
+        {TAB_KEYS.map((key) => (
+          <button
+            key={key}
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold capitalize transition ${
+              tab === key ? 'bg-ink text-white' : 'bg-white text-ink/60 ring-1 ring-ink/10 hover:text-ink'
+            }`}
+          >
+            {key}
+            <span className={`rounded-full px-1.5 text-xs ${tab === key ? 'bg-white/20' : 'bg-ink/5'}`}>{list.filter(TABS[key]).length}</span>
+          </button>
+        ))}
+      </div>
+
       {bookings === null ? (
-        <div className="mt-8 space-y-4">
+        <div className="mt-6 space-y-4">
           {[0, 1].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-3xl bg-ink/5" />
           ))}
         </div>
-      ) : bookings.length === 0 ? (
-        <div className="mt-8 rounded-3xl border-2 border-dashed border-ink/10 p-12 text-center">
-          <div className="text-5xl">🎫</div>
-          <p className="mt-3 font-display text-xl font-extrabold">No bookings yet</p>
-          <Link to="/" className="btn-primary mt-4">Browse events</Link>
+      ) : visible.length === 0 ? (
+        <div className="mt-6 rounded-3xl border-2 border-dashed border-ink/10 bg-white/50 px-6 py-14 text-center">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-ink/5 text-ink/40">
+            <Icon name="ticket" className="size-8" />
+          </span>
+          <p className="mt-4 font-display text-xl font-extrabold">{list.length === 0 ? 'No bookings yet' : `No ${tab} bookings`}</p>
+          <Link to="/" className="btn-primary mt-5">
+            Browse events
+          </Link>
         </div>
       ) : (
-        <ul className="mt-8 space-y-4">
-          {bookings.map((booking) => {
-            const style = CATEGORY_STYLE[booking.event.category] ?? CATEGORY_STYLE.other;
-            const cancelled = booking.status === 'cancelled';
-            return (
-              <li
-                key={booking.id}
-                className={`flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink/5 sm:flex-row ${cancelled ? 'opacity-60' : ''}`}
-              >
-                <div className={`flex items-center justify-center bg-gradient-to-br ${style.gradient} p-4 text-4xl sm:w-28`} aria-hidden>
-                  {style.emoji}
-                </div>
-                <div className="flex flex-1 flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-xl font-extrabold">{booking.event.name}</h2>
-                      <StatusBadge booking={booking} />
-                    </div>
-                    <p className="mt-1 text-sm text-ink/60">
-                      {formatDateTime(booking.event.dateTime)} · {booking.event.venue}
-                    </p>
-                    <p className="mt-1 text-xs text-ink/45">
-                      Booking #{booking.id} · booked {formatDateTime(booking.bookedAt)}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-5 sm:flex-col sm:items-end sm:gap-2">
-                    <div className="text-right">
-                      <div className="text-xs text-ink/50">
-                        {booking.tickets} ticket{booking.tickets > 1 ? 's' : ''}
-                      </div>
-                      <div className="font-display text-2xl font-extrabold">{formatPrice(booking.totalPrice)}</div>
-                    </div>
-                    {canCancel(booking) && (
-                      <button className="btn-danger px-3 py-1.5" onClick={() => cancel(booking)} disabled={cancelling === booking.id}>
-                        {cancelling === booking.id ? 'Cancelling…' : 'Cancel'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
+        <ul className="mt-6 space-y-4">
+          {visible.map((booking) => (
+            <BookingItem key={booking.id} booking={booking} onCancel={setToCancel} />
+          ))}
         </ul>
+      )}
+
+      {toCancel && (
+        <ConfirmDialog
+          title="Cancel booking?"
+          message={`Your ${toCancel.tickets} ticket(s) for "${toCancel.event.name}" will be released. This can't be undone.`}
+          confirmLabel="Cancel booking"
+          onClose={() => setToCancel(null)}
+          onConfirm={() => cancel(toCancel)}
+        />
       )}
     </main>
   );

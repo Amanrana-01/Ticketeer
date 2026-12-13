@@ -26,6 +26,12 @@ export default function App() {
             <Route path="/bookings" element={<RequireAuth><MyBookingsPage /></RequireAuth>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <footer className="hidden border-t border-ink/10 md:block">
+            <div className="page flex items-center justify-between py-6 text-sm text-ink/50">
+              <span>© {new Date().getFullYear()} Ticketeer</span>
+              <span>Built test-first with React, Tailwind &amp; Express</span>
+            </div>
+          </footer>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

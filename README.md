@@ -10,7 +10,7 @@ Admins create, edit and delete events and add seats.
 | Frontend | React 19, TypeScript, Vite 6, Tailwind CSS 4, React Router 7 |
 | Testing  | Vitest + Supertest (API), Vitest + Testing Library + jsdom (UI) |
 
-![Dashboard](docs/screenshots/02-dashboard.png)
+![Dashboard](docs/screenshots/events-laptop.png)
 
 ---
 
@@ -39,9 +39,14 @@ Admins create, edit and delete events and add seats.
 - Add seats to an event
 - Admin-only controls are hidden from regular users and also enforced by the API (`403`)
 
-**UX**
-- Responsive layout from 390 px phones up to desktops; each event card looks like a ticket and is colour-coded by category
-- Toast notifications, loading skeletons, empty states, and clear error messages from the API
+**UX: responsive on every screen**
+- **Phones (≥ 320 px):** bottom tab bar within thumb reach, dialogs open as bottom sheets with pinned action bars, category chips scroll sideways, 44 px touch targets, and 16 px inputs so iOS doesn't zoom in
+- **Tablets:** two-column event grid and a compact top navigation
+- **Laptops and wide monitors:** three, four or five columns (up to a 1536 px canvas), with a pill-style top navigation and the user's name and role shown
+- Live stats in the hero, sorting (date, price, seats), an active-filter badge, and summary tiles plus status tabs on My Bookings
+- Styled confirmation dialogs (no browser `confirm()`), toasts, loading skeletons and empty states
+- Accessibility: inline SVG icons with labels, `aria` roles for tabs, dialogs and search, focus rings, Escape closes dialogs, and animations respect `prefers-reduced-motion`
+- Verified with no horizontal scrolling at 375, 768, 1366 and 1920 px widths
 
 ## Architecture
 
@@ -168,12 +173,22 @@ Full verbose output: [docs/backend-test-report.txt](docs/backend-test-report.txt
 
 ## Screenshots
 
+**Desktop**
+
 | | |
 |---|---|
-| **Register** ![](docs/screenshots/01-register.png) | **Dashboard** ![](docs/screenshots/02-dashboard.png) |
-| **Booking dialog** ![](docs/screenshots/03-booking-modal.png) | **My Bookings** ![](docs/screenshots/04-my-bookings.png) |
-| **Admin dashboard** ![](docs/screenshots/05-admin-dashboard.png) | **Admin: new event** ![](docs/screenshots/06-admin-new-event.png) |
-| **Search & filters** ![](docs/screenshots/07-search-filters.png) | **Mobile** ![](docs/screenshots/08-mobile.png) |
+| **Login** ![](docs/screenshots/01-login-desktop.png) | **Dashboard (laptop, admin)** ![](docs/screenshots/events-laptop.png) |
+| **Wide monitor: 5 columns** ![](docs/screenshots/events-wide.png) | **My Bookings** ![](docs/screenshots/bookings-laptop.png) |
+
+**Tablet**
+
+<img src="docs/screenshots/events-tablet.png" width="420" alt="Events on tablet" />
+
+**Phone**
+
+| Login | Dashboard | Event cards | Booking sheet | My Bookings | Admin form |
+|---|---|---|---|---|---|
+| ![](docs/screenshots/09-login-mobile.png) | ![](docs/screenshots/events-mobile.png) | ![](docs/screenshots/events-mobile-cards.png) | ![](docs/screenshots/booking-mobile.png) | ![](docs/screenshots/bookings-mobile.png) | ![](docs/screenshots/admin-form-mobile.png) |
 
 ## TDD workflow & commit history
 

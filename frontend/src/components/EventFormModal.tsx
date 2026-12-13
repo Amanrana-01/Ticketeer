@@ -10,6 +10,8 @@ interface EventFormModalProps {
   onSubmit: (data: EventInput) => Promise<void>;
 }
 
+const FORM_ID = 'event-form';
+
 /** Admin form to create or update an event. */
 export function EventFormModal({ event, onClose, onSubmit }: EventFormModalProps) {
   const [form, setForm] = useState({
@@ -44,13 +46,27 @@ export function EventFormModal({ event, onClose, onSubmit }: EventFormModalProps
   };
 
   return (
-    <Modal title={event ? 'Edit event' : 'New event'} onClose={onClose}>
-      <form onSubmit={submit} className="grid grid-cols-2 gap-4">
-        <div className="col-span-2 sm:col-span-1">
+    <Modal
+      title={event ? 'Edit event' : 'New event'}
+      onClose={onClose}
+      size="lg"
+      footer={
+        <div className="flex flex-col-reverse gap-2 xs:flex-row xs:justify-end">
+          <button type="button" className="btn-ghost" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" form={FORM_ID} className="btn-primary" disabled={submitting}>
+            {submitting ? 'Saving…' : event ? 'Save changes' : 'Create event'}
+          </button>
+        </div>
+      }
+    >
+      <form id={FORM_ID} onSubmit={submit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
           <label className="label" htmlFor="ev-code">Event code</label>
           <input id="ev-code" className="input font-mono uppercase" required value={form.code} onChange={update('code')} placeholder="ROCK-2026" />
         </div>
-        <div className="col-span-2 sm:col-span-1">
+        <div>
           <label className="label" htmlFor="ev-category">Category</label>
           <select id="ev-category" className="input capitalize" value={form.category} onChange={update('category')}>
             {CATEGORIES.map((c) => (
@@ -58,35 +74,29 @@ export function EventFormModal({ event, onClose, onSubmit }: EventFormModalProps
             ))}
           </select>
         </div>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="label" htmlFor="ev-name">Name</label>
-          <input id="ev-name" className="input" required value={form.name} onChange={update('name')} />
+          <input id="ev-name" className="input" required value={form.name} onChange={update('name')} placeholder="Neon Nights Live" />
         </div>
-        <div className="col-span-2">
+        <div>
           <label className="label" htmlFor="ev-venue">Venue</label>
-          <input id="ev-venue" className="input" required value={form.venue} onChange={update('venue')} />
+          <input id="ev-venue" className="input" required value={form.venue} onChange={update('venue')} placeholder="Skyline Arena, Mumbai" />
         </div>
-        <div className="col-span-2">
+        <div>
           <label className="label" htmlFor="ev-date">Date &amp; time</label>
           <input id="ev-date" type="datetime-local" className="input" required value={form.dateTime} onChange={update('dateTime')} />
         </div>
         <div>
           <label className="label" htmlFor="ev-price">Ticket price (₹)</label>
-          <input id="ev-price" type="number" min={0} step="0.01" className="input" required value={form.price} onChange={update('price')} />
+          <input id="ev-price" type="number" inputMode="decimal" min={0} step="0.01" className="input" required value={form.price} onChange={update('price')} />
         </div>
         <div>
           <label className="label" htmlFor="ev-seats">Seats available</label>
-          <input id="ev-seats" type="number" min={0} step={1} className="input" required value={form.seatsAvailable} onChange={update('seatsAvailable')} />
+          <input id="ev-seats" type="number" inputMode="numeric" min={0} step={1} className="input" required value={form.seatsAvailable} onChange={update('seatsAvailable')} />
         </div>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="label" htmlFor="ev-desc">Description</label>
-          <textarea id="ev-desc" rows={3} className="input" value={form.description} onChange={update('description')} />
-        </div>
-        <div className="col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Saving…' : event ? 'Save changes' : 'Create event'}
-          </button>
+          <textarea id="ev-desc" rows={3} className="input" value={form.description} onChange={update('description')} placeholder="What makes this event special?" />
         </div>
       </form>
     </Modal>

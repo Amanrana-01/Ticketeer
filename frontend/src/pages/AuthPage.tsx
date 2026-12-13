@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { AuthHero } from '../components/AuthHero';
+import { Icon } from '../components/Icon';
 
 /** Shared login / registration screen; `mode` decides which form is shown. */
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
@@ -9,6 +11,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const isLogin = mode === 'login';
@@ -31,31 +34,18 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   };
 
   return (
-    <div className="grid min-h-[calc(100vh-61px)] lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-plum-900 p-12 text-white lg:flex lg:flex-col lg:justify-end">
-        <div className="absolute -top-24 -left-24 size-96 rounded-full bg-brand-500/40 blur-3xl" />
-        <div className="absolute right-0 bottom-0 size-80 rounded-full bg-plum-500/50 blur-3xl" />
-        <div className="relative">
-          <p className="text-sm font-semibold tracking-widest text-brand-100 uppercase">Concerts · Conferences · Sports · Theatre</p>
-          <h1 className="mt-4 font-display text-6xl leading-[0.95] font-extrabold">
-            Your next
-            <br />
-            unforgettable night
-            <br />
-            <span className="text-brand-500">starts here.</span>
-          </h1>
-          <p className="mt-6 max-w-md text-white/70">Discover live events, pick your seats in seconds and manage every booking in one place.</p>
-        </div>
-      </section>
+    <div className="grid min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.1fr_1fr]">
+      <AuthHero />
 
-      <section className="flex items-center justify-center px-4 py-12">
-        <form onSubmit={submit} className="w-full max-w-sm">
-          <h2 className="font-display text-4xl font-extrabold">{isLogin ? 'Welcome back' : 'Create account'}</h2>
-          <p className="mt-2 text-sm text-ink/60">
-            {isLogin ? 'Log in to browse and book events.' : 'Sign up to start booking tickets.'}
-          </p>
+      <section className="flex items-start justify-center px-5 py-10 sm:items-center sm:px-6 sm:py-14">
+        <form
+          onSubmit={submit}
+          className="w-full max-w-md rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/5 sm:p-8 lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0"
+        >
+          <h2 className="font-display text-3xl font-extrabold sm:text-4xl">{isLogin ? 'Welcome back' : 'Create account'}</h2>
+          <p className="mt-2 text-sm text-ink/60">{isLogin ? 'Log in to browse and book events.' : 'Sign up to start booking tickets.'}</p>
 
-          <div className="mt-8 space-y-4">
+          <div className="mt-7 space-y-4">
             {!isLogin && (
               <div>
                 <label className="label" htmlFor="name">Full name</label>
@@ -64,26 +54,37 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             )}
             <div>
               <label className="label" htmlFor="email">Email</label>
-              <input id="email" type="email" className="input" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              <input id="email" type="email" inputMode="email" className="input" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </div>
             <div>
               <label className="label" htmlFor="password">Password</label>
-              <input
-                id="password"
-                type="password"
-                className="input"
-                required
-                minLength={isLogin ? undefined : 6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-              />
-              {!isLogin && <p className="mt-1 text-xs text-ink/50">At least 6 characters.</p>}
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  className="input pr-16"
+                  required
+                  minLength={isLogin ? undefined : 6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-lg px-2 py-1.5 text-xs font-semibold text-ink/60 hover:bg-ink/5 hover:text-ink"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {!isLogin && <p className="mt-1.5 text-xs text-ink/50">At least 6 characters.</p>}
             </div>
           </div>
 
           {error && (
-            <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p role="alert" className="mt-4 flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">
+              <Icon name="alert" className="size-4" />
               {error}
             </p>
           )}

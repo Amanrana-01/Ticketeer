@@ -2,6 +2,11 @@ const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: '
 
 export const formatPrice = (value: number) => currency.format(value);
 
+const wholeCurrency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+/** Rounded amount for tight spaces such as summary tiles on phones. */
+export const formatPriceWhole = (value: number) => wholeCurrency.format(value);
+
 export const formatDateTime = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
     weekday: 'short',
@@ -11,6 +16,11 @@ export const formatDateTime = (iso: string) =>
     hour: 'numeric',
     minute: '2-digit',
   });
+
+export const formatWeekdayDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+export const formatTime = (iso: string) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 
 export const dayAndMonth = (iso: string) => {
   const date = new Date(iso);

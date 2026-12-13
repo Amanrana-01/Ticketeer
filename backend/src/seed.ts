@@ -22,7 +22,7 @@ export async function ensureAdmin(db: Database.Database): Promise<void> {
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (days: number, hour = 19) => {
   const date = new Date(Date.now() + days * DAY);
-  date.setUTCHours(hour, 0, 0, 0);
+  date.setHours(hour, 0, 0, 0); // local time, so "19:00" shows as 7 PM to the person seeding
   return date.toISOString();
 };
 
