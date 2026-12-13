@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, sans-serif;
+
+  --color-ink: #16131f;
+  --color-paper: #faf7f2;
+  --color-brand-50: #fff1ee;
+  --color-brand-100: #ffded6;
+  --color-brand-500: #ff5a3c;
+  --color-brand-600: #e8401f;
+  --color-brand-700: #bf3015;
+  --color-plum-500: #5b3fd6;
+  --color-plum-900: #1e1740;
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+/* Perforated "ticket stub" divider used on cards. */
+.ticket-perforation {
+  background-image: radial-gradient(circle, var(--color-paper) 5px, transparent 5.5px);
+  background-size: 16px 12px;
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+@utility btn {
+  @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500
+    disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand-500 text-white shadow-sm hover:bg-brand-600 disabled:hover:bg-brand-500;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-white hover:bg-plum-900;
+}
+@utility btn-ghost {
+  @apply btn border border-ink/15 bg-white text-ink hover:border-ink/40;
+}
+@utility btn-danger {
+  @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+}
+@utility input {
+  @apply w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-ink/40
+    focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink/60 uppercase;
+}
